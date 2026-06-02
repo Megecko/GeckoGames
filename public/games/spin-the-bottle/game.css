@@ -1,0 +1,51 @@
+.game-container {
+    max-width: 800px;
+}
+
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.game-card {
+    align-items: center;
+    text-align: center;
+}
+
+.bottle-area {
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.3);
+    border: 4px dashed rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 2rem auto;
+    position: relative;
+}
+
+.bottle {
+    font-size: 5rem;
+    transition: transform 3s cubic-bezier(0.25, 0.1, 0.25, 1);
+    transform-origin: center center;
+    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+}
+
+.action-prompt {
+    font-size: 1.5rem;
+    font-weight: 600;
+    min-height: 2em;
+    color: var(--accent-1);
+    background: rgba(236, 72, 153, 0.1);
+    padding: 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(236, 72, 153, 0.3);
+    width: 100%;
+}

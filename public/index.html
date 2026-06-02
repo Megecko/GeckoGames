@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Party Games Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for playful typography -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Fredoka:wght@500;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="container">
+        <!-- Home Screen (Unified Login) -->
+        <section id="screen-home" class="screen active">
+            <h1 class="title">Gecko <span>Games!</span></h1>
+            <p class="subtitle">Join a party or start your own</p>
+            <div class="card">
+                <input type="text" id="player-name-input" placeholder="Your Nickname" maxlength="12" autocomplete="off">
+                <div id="name-error" class="error-msg"></div>
+
+                <div class="action-grid">
+                    <button id="btn-create-lobby" class="btn btn-primary">Host Game</button>
+                    
+                    <div class="divider"><span>OR</span></div>
+                    
+                    <div class="join-container">
+                        <input type="text" id="room-code-input" placeholder="ROOM CODE" maxlength="4" style="text-transform: uppercase;">
+                        <button id="btn-join-lobby" class="btn btn-secondary">Join Game</button>
+                    </div>
+                </div>
+                <div id="join-error" class="error-msg"></div>
+            </div>
+        </section>
+
+        <!-- Lobby Screen -->
+        <section id="screen-lobby" class="screen">
+            <div class="lobby-header">
+                <h2>Room Code</h2>
+                <div class="room-code-display" id="lobby-code-display">ABCD</div>
+            </div>
+
+            <div class="lobby-layout">
+                <!-- Players List -->
+                <div class="card lobby-card players-panel">
+                    <h3>Players (<span id="player-count">1</span>/8)</h3>
+                    <ul id="players-list" class="players-list">
+                        <!-- Players injected here by JS -->
+                    </ul>
+                    <div class="lobby-actions" style="margin-top: auto;">
+                        <button id="btn-leave-lobby" class="btn btn-danger">Leave Lobby</button>
+                    </div>
+                </div>
+
+                <!-- Game Selection Panel -->
+                <div class="card lobby-card games-panel">
+                    <h3>Game Selection</h3>
+                    
+                    <!-- Host View -->
+                    <div id="host-game-selection" style="display: none;">
+                        <p class="instruction">Choose a game to play:</p>
+                        <div class="game-grid">
+                            <div class="game-option" data-game="spin-the-bottle">
+                                <div class="game-icon">🍾</div>
+                                <div class="game-name">Spin the Bottle</div>
+                                <div class="game-desc">Truth or Dare</div>
+                            </div>
+                            <div class="game-option" data-game="most-likely-to">
+                                <div class="game-icon">👉</div>
+                                <div class="game-name">Most Likely To</div>
+                                <div class="game-desc">Point the finger!</div>
+                            </div>
+                        </div>
+                        <button id="btn-start-game" class="btn btn-primary" style="margin-top: 1rem;" disabled>Select a game first</button>
+                    </div>
+
+                    <!-- Player View -->
+                    <div id="player-game-selection">
+                        <div class="waiting-state">
+                            <div class="spinner">⏳</div>
+                            <p id="player-status-msg">Waiting for host to choose a game...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Socket.IO script -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin the Bottle</title>
+    <!-- Reuse main styles, plus specific game styles -->
+    <link rel="stylesheet" href="../../style.css">
+    <link rel="stylesheet" href="game.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="container game-container">
+        <header class="game-header">
+            <div>
+                <h2>Room: <span id="room-code-display"></span></h2>
+                <p>Playing as: <strong id="player-name-display"></strong></p>
+            </div>
+            <button id="btn-leave" class="btn btn-danger">Back to Lobby</button>
+        </header>
+
+        <div class="card game-card">
+            <h1 class="title" style="font-size: 2.5rem;">Spin the <span>Bottle</span></h1>
+            
+            <div class="bottle-area">
+                <div class="bottle" id="bottle">🍾</div>
+            </div>
+            
+            <div id="action-prompt" class="action-prompt">
+                Waiting for the host to spin...
+            </div>
+            
+            <button id="btn-spin" class="btn btn-primary btn-large" style="display: none; margin-top: 2rem;">Spin Bottle</button>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
