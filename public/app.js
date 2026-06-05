@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             socket = io();
         } catch (e) {
-            alert("⚠️ Connection Error!\n\nIt looks like the server is not running.\nMake sure you have installed Node.js and run 'node server.js' in your terminal, then open http://localhost:3000 in your browser.");
+            alert(" Connection Error!\n\nIt looks like the server is not running.\nMake sure you have installed Node.js and run 'node server.js' in your terminal, then open http://localhost:3000 in your browser.");
             throw e; 
         }
 
