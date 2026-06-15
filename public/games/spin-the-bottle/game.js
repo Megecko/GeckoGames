@@ -25,12 +25,32 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 3. Connect to Socket and Rejoin
-    const socket = io();
+    const socket = io({
+        transports: ['websocket'],
+        extraHeaders: {
+            "Bypass-Tunnel-Reminder": "true"
+        }
+    });
 
     socket.emit('rejoin_game', { roomCode, playerName, isHost }, (response) => {
         if (!response.success) {
             alert(response.message);
             window.location.href = '/';
+        } else {
+            const me = response.players.find(p => p.name === playerName);
+            if (me && me.isHost) {
+                sessionStorage.setItem('isHost', 'true');
+                btnSpin.style.display = 'block';
+                actionPrompt.textContent = "You are the host! Spin to pick a player.";
+            }
+        }
+    });
+
+    socket.on('host_changed', (newHost) => {
+        if (newHost.name === playerName) {
+            sessionStorage.setItem('isHost', 'true');
+            btnSpin.style.display = 'block';
+            actionPrompt.textContent = "You are the host! Spin to pick a player.";
         }
     });
 
@@ -57,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // We can handle the broadcasted spin
     socket.on('spin_action', (rotation) => {
         currentRotation += rotation;
-        bottle.style.transform = \`rotate(\${currentRotation}deg)\`;
+        bottle.style.transform = `rotate(${currentRotation}deg)`;
         actionPrompt.textContent = "Spinning...";
         
         // Wait for animation to finish

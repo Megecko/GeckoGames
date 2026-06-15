@@ -43,7 +43,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function initSocket() {
         if (socket) return;
         try {
-            socket = io();
+            socket = io({
+                transports: ['websocket'],
+                extraHeaders: {
+                    "Bypass-Tunnel-Reminder": "true"
+                }
+            });
         } catch (e) {
             alert(" Connection Error!\n\nIt looks like the server is not running.\nMake sure you have installed Node.js and run 'node server.js' in your terminal, then open http://localhost:3000 in your browser.");
             throw e; 

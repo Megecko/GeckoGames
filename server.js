@@ -35,7 +35,7 @@ io.on('connection', (socket) => {
         }
 
         const player = { id: socket.id, name: playerName || 'Host', isHost: true };
-        
+
         lobbies[roomCode] = {
             code: roomCode,
             players: [player]
@@ -43,7 +43,7 @@ io.on('connection', (socket) => {
 
         socket.join(roomCode);
         console.log(`Lobby ${roomCode} created by ${player.name}`);
-        
+
         // Return success to the creator
         callback({ success: true, roomCode, players: lobbies[roomCode].players });
     });
@@ -56,13 +56,13 @@ io.on('connection', (socket) => {
         if (lobbies[upperCode]) {
             const player = { id: socket.id, name: playerName || 'Player', isHost: false };
             lobbies[upperCode].players.push(player);
-            
+
             socket.join(upperCode);
             console.log(`${player.name} joined lobby ${upperCode}`);
-            
+
             // Notify others in the room
             socket.to(upperCode).emit('player_joined', player);
-            
+
             // Return success to the joiner
             callback({ success: true, roomCode: upperCode, players: lobbies[upperCode].players });
         } else {
@@ -93,20 +93,20 @@ io.on('connection', (socket) => {
     socket.on('rejoin_game', (data, callback) => {
         const { roomCode, playerName, isHost } = data;
         const upperCode = (roomCode || '').toUpperCase();
-        
+
         if (lobbies[upperCode]) {
             // Check if player already exists to avoid duplicates on refresh
             const existingPlayerIndex = lobbies[upperCode].players.findIndex(p => p.name === playerName);
-            
+
             if (existingPlayerIndex !== -1) {
                 // Update their socket ID
                 lobbies[upperCode].players[existingPlayerIndex].id = socket.id;
-                lobbies[upperCode].players[existingPlayerIndex].isHost = isHost;
+                lobbies[upperCode].players[existingPlayerIndex].disconnected = false;
             } else {
                 // Technically they should exist, but just in case
                 lobbies[upperCode].players.push({ id: socket.id, name: playerName, isHost: isHost });
             }
-            
+
             socket.join(upperCode);
             console.log(`${playerName} rejoined lobby ${upperCode}`);
             callback({ success: true, players: lobbies[upperCode].players });
@@ -132,30 +132,37 @@ io.on('connection', (socket) => {
         // Remove player from their lobbies
         for (const roomCode in lobbies) {
             const room = lobbies[roomCode];
-            const playerIndex = room.players.findIndex(p => p.id === socket.id);
-            
-            if (playerIndex !== -1) {
-                const player = room.players[playerIndex];
-                room.players.splice(playerIndex, 1);
-                
-                if (room.players.length === 0) {
-                    // Delete empty lobby
-                    delete lobbies[roomCode];
-                    console.log(`Lobby ${roomCode} deleted (empty)`);
-                } else {
-                    // If host left, assign new host
-                    if (player.isHost) {
-                        room.players[0].isHost = true;
-                        io.to(roomCode).emit('host_changed', room.players[0]);
+            const player = room.players.find(p => p.id === socket.id);
+
+            if (player) {
+                player.disconnected = true;
+
+                // Allow 10 seconds for page navigation before actually removing the player
+                setTimeout(() => {
+                    if (player.disconnected && lobbies[roomCode]) {
+                        const index = room.players.indexOf(player);
+                        if (index !== -1) {
+                            room.players.splice(index, 1);
+
+                            if (room.players.length === 0) {
+                                delete lobbies[roomCode];
+                                console.log(`Lobby ${roomCode} deleted (empty)`);
+                            } else {
+                                if (player.isHost) {
+                                    room.players[0].isHost = true;
+                                    io.to(roomCode).emit('host_changed', room.players[0]);
+                                }
+                                io.to(roomCode).emit('player_left', player.id);
+                            }
+                        }
                     }
-                    io.to(roomCode).emit('player_left', socket.id);
-                }
+                }, 10000);
             }
         }
     });
 });
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 80;
 server.listen(PORT, () => {
     console.log(`Server listening on port ${PORT}`);
 });

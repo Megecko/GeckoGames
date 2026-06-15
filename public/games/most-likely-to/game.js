@@ -36,12 +36,32 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
 
     // 3. Connect to Socket and Rejoin
-    const socket = io();
+    const socket = io({
+        transports: ['websocket'],
+        extraHeaders: {
+            "Bypass-Tunnel-Reminder": "true"
+        }
+    });
 
     socket.emit('rejoin_game', { roomCode, playerName, isHost }, (response) => {
         if (!response.success) {
             alert(response.message);
             window.location.href = '/';
+        } else {
+            const me = response.players.find(p => p.name === playerName);
+            if (me && me.isHost) {
+                sessionStorage.setItem('isHost', 'true');
+                btnDraw.style.display = 'block';
+                actionPrompt.textContent = "You are the host! Draw a card to start.";
+            }
+        }
+    });
+
+    socket.on('host_changed', (newHost) => {
+        if (newHost.name === playerName) {
+            sessionStorage.setItem('isHost', 'true');
+            btnDraw.style.display = 'block';
+            actionPrompt.textContent = "You are the host! Draw a card to start.";
         }
     });
 
