@@ -25,32 +25,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 3. Connect to Socket and Rejoin
-    const socket = io({
-        transports: ['websocket'],
-        extraHeaders: {
-            "Bypass-Tunnel-Reminder": "true"
-        }
-    });
+    const socket = io();
 
     socket.emit('rejoin_game', { roomCode, playerName, isHost }, (response) => {
         if (!response.success) {
             alert(response.message);
             window.location.href = '/';
-        } else {
-            const me = response.players.find(p => p.name === playerName);
-            if (me && me.isHost) {
-                sessionStorage.setItem('isHost', 'true');
-                btnSpin.style.display = 'block';
-                actionPrompt.textContent = "You are the host! Spin to pick a player.";
-            }
-        }
-    });
-
-    socket.on('host_changed', (newHost) => {
-        if (newHost.name === playerName) {
-            sessionStorage.setItem('isHost', 'true');
-            btnSpin.style.display = 'block';
-            actionPrompt.textContent = "You are the host! Spin to pick a player.";
         }
     });
 
@@ -74,16 +54,16 @@ document.addEventListener('DOMContentLoaded', () => {
         socket.emit('spin_action', { roomCode, rotation: totalDegrees });
     });
 
-    // We can handle the broadcasted spin
-    socket.on('spin_action', (rotation) => {
-        currentRotation += rotation;
-        bottle.style.transform = `rotate(${currentRotation}deg)`;
-        actionPrompt.textContent = "Spinning...";
-        
-        // Wait for animation to finish
-        setTimeout(() => {
-            actionPrompt.textContent = "Truth or Dare time! (Prompt logic here)";
-            if (isHost) btnSpin.disabled = false;
-        }, 3000); // 3 seconds matches CSS transition
-    });
-});
+socket.on('spin_action', (rotation) => {
+    currentRotation += rotation;
+    
+   
+    bottle.style.transform = `rotate(${currentRotation}deg)`;
+    actionPrompt.textContent = "Spinning...";
+    
+    
+    bottle.addEventListener('transitionend', () => {
+        actionPrompt.textContent = "Truth or Dare time! (Prompt logic here)";
+        if (isHost) btnSpin.disabled = false;
+    }, { once: true }); 
+})});

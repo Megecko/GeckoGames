@@ -32,36 +32,19 @@ document.addEventListener('DOMContentLoaded', () => {
         "Most likely to sleep through an alarm?",
         "Most likely to get lost in their own hometown?",
         "Most likely to eat something off the floor?",
-        "Most likely to win a reality TV show?"
+        "Most likely to win a reality TV show?",
+        "Most likely to escape from prison?",
+        "Most likely to get away with murder?",
+        "Most likely to create a scam?"
     ];
 
     // 3. Connect to Socket and Rejoin
-    const socket = io({
-        transports: ['websocket'],
-        extraHeaders: {
-            "Bypass-Tunnel-Reminder": "true"
-        }
-    });
+    const socket = io();
 
     socket.emit('rejoin_game', { roomCode, playerName, isHost }, (response) => {
         if (!response.success) {
             alert(response.message);
             window.location.href = '/';
-        } else {
-            const me = response.players.find(p => p.name === playerName);
-            if (me && me.isHost) {
-                sessionStorage.setItem('isHost', 'true');
-                btnDraw.style.display = 'block';
-                actionPrompt.textContent = "You are the host! Draw a card to start.";
-            }
-        }
-    });
-
-    socket.on('host_changed', (newHost) => {
-        if (newHost.name === playerName) {
-            sessionStorage.setItem('isHost', 'true');
-            btnDraw.style.display = 'block';
-            actionPrompt.textContent = "You are the host! Draw a card to start.";
         }
     });
 

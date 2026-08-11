@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="game.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2" style="background: var(--accent-3);"></div>
+    </div>
+
+    <div class="container game-container">
+        <header class="game-header">
+            <div>
+                <h2>Room: <span id="room-code-display"></span></h2>
+                <p>Playing as: <strong id="player-name-display"></strong></p>
+            </div>
+            <div class="stats-badges">
+                <div class="stat-badge"><span id="q-counter">Q 1/8</span></div>
+                <div class="stat-badge score-badge">⚡ <span id="player-score-display">0</span> pts</div>
+            </div>
+            <button id="btn-leave" class="btn btn-danger">Back to Lobby</button>
+        </header>
+
+        <div class="trivia-layout">
+            <!-- Main Quiz Panel -->
+            <div class="card game-card quiz-panel">
+                <div class="quiz-top-bar">
+                    <h1 class="title" style="font-size: 2.2rem; margin-bottom: 0;">Speed <span>Trivia!</span></h1>
+                    <div id="answered-counter" class="answered-counter" style="display: none;">0 players answered</div>
+                </div>
+
+                <!-- Timer Bar -->
+                <div id="timer-container" class="timer-container" style="display: none;">
+                    <div class="timer-text-container">
+                        <span>Time Remaining</span>
+                        <strong id="timer-text">15s</strong>
+                    </div>
+                    <div class="timer-bar-bg">
+                        <div id="timer-bar" class="timer-bar"></div>
+                    </div>
+                </div>
+                
+                <div id="question-display" class="action-prompt">
+                    Waiting for host to start the Speed Test...
+                </div>
+
+                <div id="answers-container" class="answers-grid" style="display: none;">
+                    <!-- Buttons will be injected here -->
+                </div>
+
+                <div id="score-popup" class="score-popup" style="display: none;"></div>
+
+                <button id="btn-next" class="btn btn-primary btn-large" style="display: none; margin-top: 1.5rem;">Start Game</button>
+            </div>
+
+            <!-- Leaderboard Sidebar -->
+            <div class="card leaderboard-card">
+                <h3>🏆 Leaderboard</h3>
+                <div id="leaderboard-list" class="leaderboard-list">
+                    <p class="empty-state">Scores will appear after Round 1!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Victory Podium Screen -->
+        <div id="podium-screen" class="podium-overlay" style="display: none;">
+            <div class="card podium-card">
+                <h1 class="title">🎉 Final <span>Standings</span></h1>
+                <p class="subtitle">Speed Test Champions!</p>
+                
+                <div id="podium-ranks" class="podium-ranks">
+                    <!-- Injected podium items -->
+                </div>
+
+                <button id="btn-restart" class="btn btn-primary btn-large" style="margin-top: 2rem;">Return to Lobby</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

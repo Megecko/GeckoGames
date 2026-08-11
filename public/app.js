@@ -103,6 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function getGameName(id) {
         if (id === 'spin-the-bottle') return 'Spin the Bottle';
         if (id === 'most-likely-to') return 'Most Likely To';
+        if (id === 'trivia') return 'Trivia';
         return 'a game';
     }
 
