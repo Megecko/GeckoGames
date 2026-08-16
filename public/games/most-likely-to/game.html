@@ -29,8 +29,29 @@
             <div id="action-prompt" class="action-prompt">
                 Waiting for host to draw a card...
             </div>
+
+            <!-- Real-time Vote Progress Counter -->
+            <div id="vote-status" class="vote-status" style="display: none;">
+                <span id="voted-count">0</span> / <span id="total-players">0</span> players voted
+            </div>
+
+            <!-- Voting Section -->
+            <div id="voting-container" class="voting-container" style="display: none;">
+                <h3 class="voting-subtitle">Who is most likely to do this?</h3>
+                <div id="player-buttons" class="player-buttons-grid"></div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results-container" class="results-container" style="display: none;">
+                <div id="winner-spotlight" class="winner-spotlight"></div>
+                <div id="vote-tally-list" class="vote-tally-list"></div>
+            </div>
             
-            <button id="btn-draw" class="btn btn-primary btn-large" style="display: none; margin-top: 2rem;">Draw Card</button>
+            <!-- Host Controls -->
+            <div class="host-controls">
+                <button id="btn-draw" class="btn btn-primary btn-large" style="display: none; margin-top: 1.5rem;">Draw Card</button>
+                <button id="btn-reveal" class="btn btn-secondary btn-large" style="display: none; margin-top: 1.5rem;">Reveal Results</button>
+            </div>
         </div>
     </div>
 

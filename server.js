@@ -2,12 +2,19 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
+const { registerTriviaHandlers } = require('./public/games/trivia/triviaHandler');
+const { registerMltHandlers } = require('./public/games/most-likely-to/mltHandler');
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
 // --- setting up the server ---
+// protect server-side game handler files in public/ from direct browser downloads
+app.use(['/games/trivia/questions.json', '/games/trivia/triviaHandler.js', '/games/most-likely-to/mltHandler.js'], (req, res) => {
+    res.status(403).send('Forbidden');
+});
+
 // serving all the frontend files from the public folder
 app.use(express.static(path.join(__dirname, 'public')));
 // use port 3000 by default (or environment PORT if specified)
@@ -49,10 +56,9 @@ io.on('connection', (socket) => {
     socket.on('spin_action', (data) => io.to(getUpperCode(data.roomCode)).emit('spin_action', data.rotation));
     socket.on('draw_action', (data) => io.to(getUpperCode(data.roomCode)).emit('draw_action', data.prompt));
 
-    // Multiplayer Speed Trivia handlers
-    socket.on('trivia_start', (data) => handleTriviaStart(socket, getUpperCode(data.roomCode)));
-    socket.on('trivia_next_question', (data) => handleTriviaNextQuestion(socket, getUpperCode(data.roomCode)));
-    socket.on('trivia_submit_answer', (data) => handleTriviaSubmitAnswer(socket, getUpperCode(data.roomCode), data.answerIndex, data.timeTakenMs));
+    // Game handlers
+    registerTriviaHandlers(socket, io, lobbies, getUpperCode);
+    registerMltHandlers(socket, io, lobbies, getUpperCode);
 
     // when someone closes the tab or loses internet
     socket.on('disconnect', () => handleDisconnect(socket));
@@ -180,202 +186,7 @@ function handleDisconnect(socket) {
     }
 }
 
-// --- Multiplayer Speed Trivia Engine ---
 
-const triviaQuestions = [
-    {
-        question: "What is the capital of France?",
-        options: ["London", "Berlin", "Paris", "Madrid"],
-        answer: 2
-    },
-    {
-        question: "Which planet is known as the Red Planet?",
-        options: ["Venus", "Mars", "Jupiter", "Saturn"],
-        answer: 1
-    },
-    {
-        question: "Who painted the Mona Lisa?",
-        options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
-        answer: 2
-    },
-    {
-        question: "What is the largest ocean on Earth?",
-        options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
-        answer: 3
-    },
-    {
-        question: "In what year did the Titanic sink?",
-        options: ["1912", "1905", "1920", "1898"],
-        answer: 0
-    },
-    {
-        question: "What is the tallest mammal on Earth?",
-        options: ["Elephant", "Giraffe", "Horse", "Kangaroo"],
-        answer: 1
-    },
-    {
-        question: "Which element has the chemical symbol 'O'?",
-        options: ["Gold", "Oxygen", "Osmium", "Oganesson"],
-        answer: 1
-    },
-    {
-        question: "How many continents are there on Earth?",
-        options: ["5", "6", "7", "8"],
-        answer: 2
-    }
-];
-
-function handleTriviaStart(socket, roomCode) {
-    const room = lobbies[roomCode];
-    if (!room) return;
-
-    // Reset scores & trivia state
-    const scores = {};
-    room.players.forEach(p => scores[p.name] = 0);
-
-    room.triviaState = {
-        currentQuestionIndex: 0,
-        scores,
-        answers: {},
-        questionStartTime: 0,
-        roundTimer: null,
-        duration: 15
-    };
-
-    sendTriviaQuestion(roomCode);
-}
-
-function handleTriviaNextQuestion(socket, roomCode) {
-    const room = lobbies[roomCode];
-    if (!room || !room.triviaState) return;
-
-    room.triviaState.currentQuestionIndex++;
-    if (room.triviaState.currentQuestionIndex < triviaQuestions.length) {
-        sendTriviaQuestion(roomCode);
-    } else {
-        // Game Over! Send final podium leaderboard
-        const finalLeaderboard = getLeaderboard(room);
-        io.to(roomCode).emit('trivia_game_over', {
-            leaderboard: finalLeaderboard,
-            winner: finalLeaderboard[0]
-        });
-    }
-}
-
-function sendTriviaQuestion(roomCode) {
-    const room = lobbies[roomCode];
-    if (!room || !room.triviaState) return;
-
-    if (room.triviaState.roundTimer) {
-        clearTimeout(room.triviaState.roundTimer);
-    }
-
-    const state = room.triviaState;
-    state.answers = {};
-    state.questionStartTime = Date.now();
-
-    const q = triviaQuestions[state.currentQuestionIndex];
-    const publicQuestion = {
-        question: q.question,
-        options: q.options,
-        index: state.currentQuestionIndex + 1,
-        total: triviaQuestions.length,
-        duration: state.duration
-    };
-
-    io.to(roomCode).emit('trivia_question_start', publicQuestion);
-
-    // Set 15.5-second timer on server to auto-close round if players take full time
-    state.roundTimer = setTimeout(() => {
-        endTriviaRound(roomCode);
-    }, (state.duration + 0.5) * 1000);
-}
-
-function handleTriviaSubmitAnswer(socket, roomCode, answerIndex, timeTakenMs) {
-    const room = lobbies[roomCode];
-    if (!room || !room.triviaState) return;
-
-    const state = room.triviaState;
-    const player = room.players.find(p => p.id === socket.id);
-    if (!player || state.answers[socket.id]) return; // ignore duplicate submissions
-
-    const q = triviaQuestions[state.currentQuestionIndex];
-    const isCorrect = (answerIndex === q.answer);
-
-    // Calculate speed bonus score (Max 1000 pts per question)
-    let points = 0;
-    const durationMs = state.duration * 1000;
-    const validTimeTaken = Math.min(durationMs, Math.max(0, timeTakenMs || (Date.now() - state.questionStartTime)));
-    const timeRemaining = durationMs - validTimeTaken;
-
-    if (isCorrect) {
-        // Speed formula: faster response yields closer to 1000 points (minimum 100 points for correct answer)
-        points = Math.max(100, Math.round(1000 * (timeRemaining / durationMs)));
-    }
-
-    state.answers[socket.id] = {
-        playerName: player.name,
-        answerIndex,
-        isCorrect,
-        pointsEarned: points,
-        timeTakenMs: validTimeTaken
-    };
-
-    state.scores[player.name] = (state.scores[player.name] || 0) + points;
-
-    const answeredCount = Object.keys(state.answers).length;
-    const totalPlayers = room.players.length;
-
-    // Broadcast answer progress update
-    io.to(roomCode).emit('trivia_player_answered', {
-        answeredCount,
-        totalPlayers
-    });
-
-    // If everyone in the room has answered, end the round early!
-    if (answeredCount >= totalPlayers) {
-        if (state.roundTimer) {
-            clearTimeout(state.roundTimer);
-            state.roundTimer = null;
-        }
-        endTriviaRound(roomCode);
-    }
-}
-
-function getLeaderboard(room) {
-    if (!room || !room.triviaState) return [];
-    const state = room.triviaState;
-    return room.players.map(p => {
-        const playerAnswer = state.answers[p.id];
-        return {
-            id: p.id,
-            name: p.name,
-            score: state.scores[p.name] || 0,
-            roundPoints: playerAnswer ? playerAnswer.pointsEarned : 0,
-            isCorrect: playerAnswer ? playerAnswer.isCorrect : false,
-            timeTakenMs: playerAnswer ? playerAnswer.timeTakenMs : null,
-            hasAnswered: !!playerAnswer
-        };
-    }).sort((a, b) => b.score - a.score);
-}
-
-function endTriviaRound(roomCode) {
-    const room = lobbies[roomCode];
-    if (!room || !room.triviaState) return;
-
-    const state = room.triviaState;
-    const q = triviaQuestions[state.currentQuestionIndex];
-    const leaderboard = getLeaderboard(room);
-    const isLastQuestion = (state.currentQuestionIndex >= triviaQuestions.length - 1);
-
-    io.to(roomCode).emit('trivia_round_results', {
-        correctAnswer: q.answer,
-        correctAnswerText: q.options[q.answer],
-        answers: state.answers,
-        leaderboard,
-        isLastQuestion
-    });
-}
 
 // --- turn it on! ---
 server.listen(PORT, () => {

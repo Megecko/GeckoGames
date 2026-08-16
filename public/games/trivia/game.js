@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 scorePopup.style.display = 'block';
                 scorePopup.className = 'score-popup good';
-                scorePopup.textContent = '🔒 Answer submitted! Calculating speed bonus...';
+                scorePopup.textContent = 'Answer submitted! Calculating speed bonus...';
             };
 
             answersContainer.appendChild(btn);
@@ -167,14 +167,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (myAnswer) {
             if (myAnswer.isCorrect) {
                 scorePopup.className = 'score-popup good';
-                scorePopup.innerHTML = `🎉 Correct! <strong>+${myAnswer.pointsEarned} PTS</strong> (Speed Bonus: ${(myAnswer.timeTakenMs / 1000).toFixed(2)}s)`;
+                scorePopup.innerHTML = `Correct! <strong>+${myAnswer.pointsEarned} PTS</strong> (Speed Bonus: ${(myAnswer.timeTakenMs / 1000).toFixed(2)}s)`;
             } else {
                 scorePopup.className = 'score-popup bad';
-                scorePopup.innerHTML = `❌ Wrong answer! <strong>0 PTS</strong> (Correct: ${data.correctAnswerText})`;
+                scorePopup.innerHTML = `Wrong answer! <strong>0 PTS</strong> (Correct: ${data.correctAnswerText})`;
             }
         } else {
             scorePopup.className = 'score-popup bad';
-            scorePopup.innerHTML = `⏰ Time's Up! <strong>0 PTS</strong> (Correct: ${data.correctAnswerText})`;
+            scorePopup.innerHTML = `Time's Up! <strong>0 PTS</strong> (Correct: ${data.correctAnswerText})`;
         }
 
         // Render Leaderboard
@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Host button control
         if (isHost) {
             btnNext.style.display = 'block';
-            btnNext.textContent = data.isLastQuestion ? 'View Final Podium 🏆' : 'Next Question ➔';
+            btnNext.textContent = data.isLastQuestion ? 'View Final Podium' : 'Next Question';
         }
     });
 
@@ -235,7 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const item = document.createElement('div');
             item.className = 'leader-item';
 
-            const rankBadge = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}.`;
+            const rankBadge = `${index + 1}.`;
             const isMe = (player.name === playerName);
 
             item.innerHTML = `
@@ -265,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
         top3.forEach((p, idx) => {
             if (!p) return;
             const rankClass = idx === 1 ? 'podium-1' : idx === 0 ? 'podium-2' : 'podium-3';
-            const medal = idx === 1 ? '🥇 1st' : idx === 0 ? '🥈 2nd' : '🥉 3rd';
+            const medal = idx === 1 ? '1st Place' : idx === 0 ? '2nd Place' : '3rd Place';
 
             const stand = document.createElement('div');
             stand.className = 'podium-stand';
